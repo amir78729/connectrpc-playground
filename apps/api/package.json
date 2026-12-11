@@ -1,0 +1,13 @@
+{
+  "name": "@repo/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Go backend for the ConnectRPC playground.",
+  "scripts": {
+    "dev": "go run ./cmd/api",
+    "build": "go build -o bin/api ./cmd/api",
+    "test": "go test ./...",
+    "typecheck": "go vet ./...",
+    "lint": "go vet ./..."
+  }
+}

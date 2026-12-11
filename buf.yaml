@@ -1,0 +1,12 @@
+version: v2
+modules:
+  - path: contracts
+  # Protovalidate's annotations are vendored so `buf generate` works without
+  # registry access. The file is Apache-2.0 licensed; see third_party/protovalidate.
+  - path: third_party/protovalidate
+lint:
+  use:
+    - STANDARD
+breaking:
+  use:
+    - WIRE_JSON

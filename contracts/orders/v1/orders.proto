@@ -1,0 +1,93 @@
+syntax = "proto3";
+
+package orders.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+// go_package must match the Go module path under apps/api.
+option go_package = "github.com/amir78729/connectrpc-playground/apps/api/gen/orders/v1;ordersv1";
+
+// OrderStatus is the lifecycle of an order in this playground.
+//
+// The zero value is intentionally UNSPECIFIED: an omitted enum field must never
+// look like a real state such as PENDING. Keep the prefix because proto3 enum
+// values share one namespace per package.
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  ORDER_STATUS_PENDING = 1;
+  ORDER_STATUS_PAID = 2;
+  ORDER_STATUS_SHIPPED = 3;
+  ORDER_STATUS_CANCELED = 4;
+}
+
+// Order is the wire representation returned to clients.
+message Order {
+  string id = 1;
+  string user_id = 2;
+  // Money is stored in cents. int64 becomes `bigint` in TypeScript.
+  int64 total_cents = 3;
+  OrderStatus status = 4;
+  // optional gives presence semantics: Go gets *string, TypeScript gets
+  // `string | undefined`, and an omitted coupon is distinguishable from "".
+  optional string coupon_code = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+message PlaceOrderRequest {
+  // Protovalidate rules are enforced by an interceptor before the handler runs.
+  int64 total_cents = 1 [(buf.validate.field).int64 = {gt: 0, lte: 100000000}];
+  optional string coupon_code = 2 [(buf.validate.field).string = {
+    min_len: 3
+    max_len: 20
+    pattern: "^[A-Z0-9_-]+$"
+  }];
+}
+
+message PlaceOrderResponse {
+  Order order = 1;
+}
+
+message GetOrderRequest {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message GetOrderResponse {
+  Order order = 1;
+}
+
+message ListOrdersRequest {
+  // 0 means "use the server default". Values above 100 are rejected.
+  int32 page_size = 1 [(buf.validate.field).int32 = {gte: 0, lte: 100}];
+  // Opaque cursor returned as next_page_token by a previous call.
+  string page_token = 2;
+}
+
+message ListOrdersResponse {
+  repeated Order orders = 1;
+  string next_page_token = 2;
+}
+
+message WatchOrderRequest {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message WatchOrderResponse {
+  Order order = 1;
+}
+
+// OrderService is the playground's whole API surface.
+service OrderService {
+  rpc PlaceOrder(PlaceOrderRequest) returns (PlaceOrderResponse);
+  // NO_SIDE_EFFECTS lets browser clients use HTTP GET, which enables ETag /
+  // If-None-Match and ordinary HTTP caching.
+  rpc GetOrder(GetOrderRequest) returns (GetOrderResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc ListOrders(ListOrdersRequest) returns (ListOrdersResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // WatchOrder streams every status change until the client disconnects.
+  rpc WatchOrder(WatchOrderRequest) returns (stream WatchOrderResponse);
+}

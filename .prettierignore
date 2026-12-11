@@ -1,0 +1,6 @@
+node_modules
+dist
+coverage
+.turbo
+apps/api/gen
+packages/api-client/src/gen

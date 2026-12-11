@@ -1,0 +1,28 @@
+{
+  "name": "connectrpc-playground",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A minimal ConnectRPC playground: Go backend, generated TypeScript clients, and a React UI.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.12.2",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/turbo.mjs run dev",
+    "build": "node scripts/turbo.mjs run build",
+    "test": "node scripts/turbo.mjs run test",
+    "typecheck": "node scripts/turbo.mjs run typecheck",
+    "lint": "node scripts/turbo.mjs run lint",
+    "generate": "buf generate --template buf.gen.yaml && buf generate --template buf.gen.ts.yaml --include-imports",
+    "lint:proto": "buf lint contracts",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@bufbuild/protoc-gen-es": "2.17.0",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
